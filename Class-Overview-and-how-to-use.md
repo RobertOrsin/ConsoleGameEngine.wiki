@@ -106,23 +106,168 @@ Update the sprite and draw its outputed frame.
 
 # GameObject-Class
 
-TBC
+Some objects, like player and enemy-characters do have more then one animation. To account for that, the GameObject-Class is used.
+
+Simmilar to the Animation-Class, but with the ability to switch between different animations.
+
+```
+GameObject playerCharacter;
+Sprite spriteSheet;
+
+public override bool OnUserCreate()
+{
+    spriteSheet = new Sprite("animationsheet.txt");
+    playerCharacter = new GameObject(spriteSheet, 32, 32, new TimeSpan(0, 0, 0, 0, 100), new List<int> {13, 8, 10, 10, 10, 6, 4, 7 });
+    return true;
+}
+       
+public override bool OnUserUpdate(TimeSpan elapsedTime)
+{
+    if (GetKeyState(ConsoleKey.A).Released)
+        playerCharacter.DecAnimationIndex();
+    
+    if (GetKeyState(ConsoleKey.D).Released)
+        playerCharacter.IncAnimationIndex();
+
+    playerCharacter.Update();
+
+    Clear();
+    DrawSprite(100, 58, playerCharacter.outputSprite);
+
+    return true;
+}
+```
+On creation of the GameObject, define width and height of a single sprite, the TimeSpan between frames and the number of frames per animation.
+Each animation must be in one row.
 
 # Keyboard-Input
 
-TBC
+Keyboard inputs a tracked each loop of OnUserUpdate-Function. To access the state of a key:
+
+```
+if (GetKeyState(ConsoleKey.A).Released)
+    //Code here what happens on Keyboard-Key "A"
+```
+
+Each key can have these states:
+* Released
+* Pressed
+* Held
+* None of the above
 
 # Mouse-Input
 
-TBC
+The mouseinput is tracked in an extra task. To access mouse-event, add a function to its event-handler. In this function do updates on Objects and track what you need.
+
+```
+IntPtr inHandle;
+delegate void MyDelegate();
+
+int cursorX = 0, cursorY = 0;
+bool leftMousebuttonClicked = false, mouseWheelClicked = false, rightMousebuttonClicked = false;
+
+public override bool OnUserCreate()
+{
+    inHandle = NativeMethods.GetStdHandle(NativeMethods.STD_INPUT_HANDLE);
+    uint mode = 0;
+    NativeMethods.GetConsoleMode(inHandle, ref mode);
+    mode &= ~NativeMethods.ENABLE_QUICK_EDIT_MODE; //disable
+    mode |= NativeMethods.ENABLE_WINDOW_INPUT; //enable (if you want)
+    mode |= NativeMethods.ENABLE_MOUSE_INPUT; //enable
+    NativeMethods.SetConsoleMode(inHandle, mode);
+
+    ConsoleListener.MouseEvent += ConsoleListener_MouseEvent;
+
+    ConsoleListener.Start();
+
+    return true;
+}
+
+private void ConsoleListener_MouseEvent(MOUSE_EVENT_RECORD r)
+{
+    cursorX = r.dwMousePosition.X;
+    cursorY = r.dwMousePosition.Y;
+
+    leftMousebuttonClicked = r.dwButtonState == MOUSE_EVENT_RECORD.FROM_LEFT_1ST_BUTTON_PRESSED;
+    mouseWheelClicked = r.dwButtonState == MOUSE_EVENT_RECORD.FROM_LEFT_2ND_BUTTON_PRESSED;
+    rightMousebuttonClicked = r.dwButtonState == MOUSE_EVENT_RECORD.RIGHTMOST_BUTTON_PRESSED;
+}
+```
 
 # static Textwriter-Class
 
-TBC
+In "High-Rez"-Applications the normal consoleoutput is too small. To display text the static TextWriter-Class can be used to render a sprite and display this instead.
+
+```
+public override bool OnUserCreate()
+{
+    TextWriter.LoadFont("fontsheet.txt", 7 , 9);
+    return true;
+}
+
+public override bool OnUserUpdate(TimeSpan elapsedTime)
+{
+    Clear();
+
+    DrawSprite(0, 0, TextWriter.GenerateTextSprite("Size: 1", TextWriter.Textalignment.Left, 1, backgroundColor: (short)COLOR.FG_YELLOW, foregroundColor: (short)COLOR.FG_RED));
+
+    return true;
+}
+```
+The sprite (text) can be left, right or mid-centered. Fontsize can be scaled up.
+
+For static texts it is recomended to prerender the sprites in OnUserCreate and just draw the sprites, when needed.
 
 # Button-Class
 
-TBC
+Together with mouse-input, buttons are a good controll-item (who would have thought?!).
+
+Buttons can be used in two modes (simple and not simple). Simple renders the buttons with normal consoleoutput. "Not simple" utilizes the TextWriter-class.
+To switch between modes use a string or Sprite-object during creation.
+
+```
+IntPtr inHandle;
+delegate void MyDelegate();
+
+Button button;
+
+public override bool OnUserCreate()
+{
+    inHandle = NativeMethods.GetStdHandle(NativeMethods.STD_INPUT_HANDLE);
+    uint mode = 0;
+    NativeMethods.GetConsoleMode(inHandle, ref mode);
+    mode &= ~NativeMethods.ENABLE_QUICK_EDIT_MODE; //disable
+    mode |= NativeMethods.ENABLE_WINDOW_INPUT; //enable (if you want)
+    mode |= NativeMethods.ENABLE_MOUSE_INPUT; //enable
+    NativeMethods.SetConsoleMode(inHandle, mode);
+
+    ConsoleListener.MouseEvent += ConsoleListener_MouseEvent;
+
+    ConsoleListener.Start();
+
+    TextWriter.LoadFont("fontsheet.txt", 7, 9);
+
+    button = new Button(40, 40, TextWriter.GenerateTextSprite("Click me!", TextWriter.Textalignment.Left, 1), feedbackSprite: TextWriter.GenerateTextSprite("Click me!", TextWriter.Textalignment.Left, 1, backgroundColor: 0, foregroundColor:15));
+    button.OnButtonClicked(ButtonClicked);
+
+    return true;
+}
+public override bool OnUserUpdate(TimeSpan elapsedTime)
+{
+    Clear();
+
+    DrawSprite(button.x, button.y, button.outputSprite);
+
+    return true;
+}
+
+private void ConsoleListener_MouseEvent(MOUSE_EVENT_RECORD r)
+{
+    button.Update(r);
+}
+```
+
+The feedback-sprite is optional. In case of simple mode the colors are reversed as a feedback. When drawing the outputsprite, use the x and y-values defined on creation to not mess up the mouse-event.
 
 # Pop-Up-Class
 
