@@ -2,6 +2,6 @@
 
 With the SpriteEditor sprites for this engine can be created.
 
-It mostly behaves like paint..minus some features added later like cuting, copy/poste and draging.
+It mostly behaves like paint..minus some features, which are added added later, like cuting, copy/paste, draging and colorpicking.
 
 The animation preview previews animationcycles.
