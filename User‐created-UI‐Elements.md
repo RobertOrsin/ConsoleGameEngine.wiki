@@ -2,6 +2,8 @@ Frome the base elements, user-created UI-elements can be created. Much like with
 
 Example here is the animation-preview of the SpriteEditor.
 
+![running ninja](https://github.com/RobertOrsin/ConsoleGameEngine/blob/main/ReadMeRessources/running%20ninja.gif)
+
 Define your new object-class in your inherhitted GameConsole-Class.
 
 ```
