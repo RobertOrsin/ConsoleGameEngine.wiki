@@ -43,9 +43,7 @@ Running this code gives you a console-window with 200 characters wide, and 120 c
 The following pages show how to fill OnUserCreate- and OnUserUpdate-Function to populate the screen.
 
 
-# How to use the Sprite-Class
-
-
+# Sprite-Class
 
 Define a Sprite-Object, initialise it in OnUserCreate and draw in OnUserUpdate.
 ```
@@ -65,3 +63,75 @@ public override bool OnUserUpdate(TimeSpan fElapsedTime)
 ```
 The sprite-format is used through out the library. Sprites are saved as textfiles, containing information about width, height and character and color for each pixel.
 
+
+# Animation-Class
+
+the animation-class contains different approaches.
+
+Initialising an animation-object leaves you with these options:
+
+* init with List --> Paths for each frame stored in .txt
+* init with List --> loaded sprites, containing each frame
+* init with Sprite --> large sprite containing all animation-frames
+* init with string --> Path to large txt-file, containg all animation-frames
+
+If initialised with Sprite or string, it is required to add width and height of a single frame.
+
+Make sure that all frames are the same width and height, or you end up like Diddy:
+
+![Animation with different Framesizes](https://github.com/RobertOrsin/ConsoleGameEngine/blob/main/ReadMeRessources/fuckingframes.gif)
+
+Also every call needs a TimeSpan for the frames delay.
+
+Update the sprite and draw its outputed frame.
+```
+  animation yourAnimation;
+
+  public override bool OnUserCreate()
+  {
+      yourAnimation = new animation("yourAnimationSpriteSheet.txt", new TimeSpan(0, 0, 0, 0, 100), 64, 64);
+  
+      return true;
+  }
+
+  public override bool OnUserUpdate(TimeSpan elapsedTime)
+  {
+     yourAnimation.Update();
+
+     DrawSprite(0, 0, yourAnimation.outputSprite);
+
+     return true;
+  }
+```
+
+# GameObject-Class
+
+TBC
+
+# Keyboard-Input
+
+TBC
+
+# Mouse-Input
+
+TBC
+
+# static Textwriter-Class
+
+TBC
+
+# Button-Class
+
+TBC
+
+# Pop-Up-Class
+
+TBC
+
+# TextBox-Class
+
+TBC
+
+# ListBox-Class
+
+TBC
