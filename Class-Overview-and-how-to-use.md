@@ -218,6 +218,8 @@ The sprite (text) can be left, right or mid-centered. Fontsize can be scaled up.
 
 For static texts it is recomended to prerender the sprites in OnUserCreate and just draw the sprites, when needed.
 
+![fontsizes](https://github.com/RobertOrsin/ConsoleGameEngine/blob/main/ReadMeRessources/font%20sizes.jpg)
+
 # Button-Class
 
 Together with mouse-input, buttons are a good controll-item (who would have thought?!).
@@ -269,14 +271,142 @@ private void ConsoleListener_MouseEvent(MOUSE_EVENT_RECORD r)
 
 The feedback-sprite is optional. In case of simple mode the colors are reversed as a feedback. When drawing the outputsprite, use the x and y-values defined on creation to not mess up the mouse-event.
 
+![button exaple](https://github.com/RobertOrsin/ConsoleGameEngine/blob/main/ReadMeRessources/button%20feedback.gif)
+
 # Pop-Up-Class
 
-TBC
+Popups contain a user-defined text and two buttons (OK and Cancle) can be evaluated.
+
+```
+IntPtr inHandle;
+delegate void MyDelegate();
+
+Button button;
+PopUp popUp;
+Sprite popUpSprite;
+PopUpState popUpState;
+
+public override bool OnUserCreate()
+{
+    inHandle = NativeMethods.GetStdHandle(NativeMethods.STD_INPUT_HANDLE);
+    uint mode = 0;
+    NativeMethods.GetConsoleMode(inHandle, ref mode);
+    mode &= ~NativeMethods.ENABLE_QUICK_EDIT_MODE; //disable
+    mode |= NativeMethods.ENABLE_WINDOW_INPUT; //enable (if you want)
+    mode |= NativeMethods.ENABLE_MOUSE_INPUT; //enable
+    NativeMethods.SetConsoleMode(inHandle, mode);
+
+    ConsoleListener.Start();
+
+    TextWriter.LoadFont("fontsheet.txt", 7, 9);
+
+    button = new Button(0, 0, TextWriter.GenerateTextSprite("open PopUp", TextWriter.Textalignment.Left, 1));
+    button.OnButtonClicked(ButtonClicked);
+
+    popUp = new PopUp(40, 40, "Are you sure?", out popUpSprite);
+
+    ConsoleListener.MouseEvent += ConsoleListener_MouseEvent;
+
+    return true;
+}
+public override bool OnUserUpdate(TimeSpan elapsedTime)
+{
+    Clear();
+
+    DrawSprite(0, 0, button.outputSprite);
+
+    if (popUp.visible)
+        DrawSprite(40, 40, popUpSprite);
+
+    if(popUpState != PopUpState.none)
+    {
+        popUp.visible = false;
+    }
+
+    return true;
+}
+
+private void ConsoleListener_MouseEvent(MOUSE_EVENT_RECORD r)
+{
+    popUpState = popUp.Update(r);
+    button.Update(r);
+}
+```
+
+![PopUp](https://github.com/RobertOrsin/ConsoleGameEngine/blob/main/ReadMeRessources/popUp.gif)
 
 # TextBox-Class
 
-TBC
+Textboxes can be selected and Key-Inputs are mapped to a string-variable, which can be accested. Same as buttons, textboxes have simple and not-simple styles. Use the optional parameter "simple" on creation.
+
+```
+ TextBox tb_Input;
+
+ IntPtr inHandle;
+ delegate void MyDelegate();
+
+ public override bool OnUserCreate()
+ {
+     TextWriter.LoadFont("fontsheet.txt", 7, 9);
+
+     tb_Input = new TextBox(0, 15, 10, "Input 1");
+
+     inHandle = NativeMethods.GetStdHandle(NativeMethods.STD_INPUT_HANDLE);
+     uint mode = 0;
+     NativeMethods.GetConsoleMode(inHandle, ref mode);
+     mode &= ~NativeMethods.ENABLE_QUICK_EDIT_MODE; //disable
+     mode |= NativeMethods.ENABLE_WINDOW_INPUT; //enable (if you want)
+     mode |= NativeMethods.ENABLE_MOUSE_INPUT; //enable
+     NativeMethods.SetConsoleMode(inHandle, mode);
+
+     ConsoleListener.MouseEvent += ConsoleListener_MouseEvent;
+
+     ConsoleListener.Start();
+     return true;
+ }
+ public override bool OnUserUpdate(TimeSpan elapsedTime)
+ {
+     Clear();
+     tb_Input.UpdateInput(KeyStates, elapsedTime);
+
+     DrawSprite(tb_Input.x, tb_Input.y, tb_Input.outputSprite);
+
+     return true;
+ }
+
+ private void ConsoleListener_MouseEvent(MOUSE_EVENT_RECORD r)
+ {
+     tb_Input1.UpdateSelection(r);
+ }
+```
+![textboxes](https://github.com/RobertOrsin/ConsoleGameEngine/blob/main/ReadMeRessources/textboxes.gif)
 
 # ListBox-Class
 
-TBC
+ListBox-Objects display the content of a List<string>-Object and give feedback via selectedEntry. If a string-list is bigger then what can be displayed a vertical scrollbar is displayed and can be navigated with the up- and down-buttons.
+
+As Buttons, Listboxes can be set to simple and not simple via the optional parameter simple, during creation.
+
+```
+IntPtr inHandle;
+delegate void MyDelegate();
+
+ListBox yourListBox;
+List<string> sampleEntries = new List<string> { "SuperMario", "CoinAnimation", "Link SNES", "DiddyKongSpriteSheet", "InventoryIcons" };
+
+public override bool OnUserCreate()
+{
+    yourListBox = new ListBox(105, 22, 32, 15, sampleEntries , simple: true);
+}
+
+public override bool OnUserUpdate(TimeSpan elapsedTime)
+{
+    DrawSprite(yourListBox.x, yourListBox.y, yourListBox.outputSprite);
+}
+
+private void ConsoleListener_MouseEvent(MOUSE_EVENT_RECORD r)
+{
+    yourListBox.Update(r); 
+}
+```
+![ListBox](https://github.com/RobertOrsin/ConsoleGameEngine/blob/main/ReadMeRessources/ListBox.gif)
