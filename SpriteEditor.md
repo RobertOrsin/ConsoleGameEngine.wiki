@@ -2,8 +2,10 @@
 
 With the SpriteEditor sprites for this engine can be created.
 
-It mostly behaves like paint..minus some features, which are added added later, like cuting, copy/paste and draging.
+It mostly behaves like paint..minus some features.
 
 The animation preview previews animationcycles.
 
 Bigger sprites can be navigated using WASD.
+
+![Copy/Paste](https://github.com/RobertOrsin/ConsoleGameEngine/blob/main/ReadMeRessources/copypaste.gif)
